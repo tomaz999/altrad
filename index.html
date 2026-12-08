@@ -924,6 +924,12 @@
     // =========================================================================
     const STORAGE_KEY_LUDZIE = 'regiebon_stan_osobowy_v1';
 
+    const PRIORYTETOWE_NAZWISKA = [
+      "Wysokiński P.",
+      "Adamson J.",
+      "Rusiecki T."
+    ];
+
     const DOMYSLNI_LUDZIE = [
       { name: "Wysokiński P.", role: "Voorman" },
       { name: "Adamson J.", role: "Voorman" },
@@ -952,20 +958,46 @@
       { name: "Zholymbetov M.", role: "Monteur" }
     ];
 
+    function sortujStanOsobowy(lista) {
+      const prioLower = PRIORYTETOWE_NAZWISKA.map(n => n.toLowerCase());
+      const byName = new Map();
+
+      (Array.isArray(lista) ? lista : []).forEach(item => {
+        const cleanName = String(item.name || '').trim().replace(/\s+/g, ' ');
+        if (!cleanName) return;
+        const role = item.role === 'Voorman' ? 'Voorman' : 'Monteur';
+        byName.set(cleanName.toLowerCase(), { name: cleanName, role });
+      });
+
+      const topList = [];
+      PRIORYTETOWE_NAZWISKA.forEach(prioName => {
+        const key = prioName.toLowerCase();
+        if (byName.has(key)) {
+          topList.push({ ...byName.get(key), name: prioName });
+          byName.delete(key);
+        } else {
+          topList.push({ name: prioName, role: 'Voorman' });
+        }
+      });
+
+      const restList = Array.from(byName.values())
+        .filter(p => !prioLower.includes(p.name.toLowerCase()))
+        .sort((a, b) => a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' }));
+
+      return [...topList, ...restList];
+    }
+
     function wczytajStanOsobowy() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_LUDZIE);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(item => ({
-              name: String(item.name || '').trim(),
-              role: item.role === 'Voorman' ? 'Voorman' : 'Monteur'
-            })).filter(item => item.name);
+            return sortujStanOsobowy(parsed);
           }
         }
       } catch (e) {}
-      return DOMYSLNI_LUDZIE.map(item => ({ ...item }));
+      return sortujStanOsobowy(DOMYSLNI_LUDZIE);
     }
 
     let stanOsobowy = wczytajStanOsobowy();
@@ -1020,6 +1052,7 @@
     }
 
     function zapiszStanOsobowy() {
+      stanOsobowy = sortujStanOsobowy(stanOsobowy);
       try {
         localStorage.setItem(STORAGE_KEY_LUDZIE, JSON.stringify(stanOsobowy));
       } catch (e) {}
@@ -1075,20 +1108,26 @@
         return;
       }
 
-      modalTbody.innerHTML = stanOsobowy.map((osoba, idx) => `
-        <tr>
-          <td><strong>${escapeHtml(osoba.name)}</strong></td>
-          <td>
-            <select class="crew-role-select" onchange="zmienFunkcjeOsoby(${idx}, this.value)">
-              <option value="Monteur" ${osoba.role === 'Monteur' ? 'selected' : ''}>Monteur</option>
-              <option value="Voorman" ${osoba.role === 'Voorman' ? 'selected' : ''}>Voorman</option>
-            </select>
-          </td>
-          <td style="text-align:center;">
-            <button type="button" class="btn-remove-person" onclick="usunOsobeZListy(${idx})" title="Usuń z listy">Usuń</button>
-          </td>
-        </tr>
-      `).join('');
+      modalTbody.innerHTML = stanOsobowy.map((osoba, idx) => {
+        const isPinned = PRIORYTETOWE_NAZWISKA.some(p => p.toLowerCase() === osoba.name.toLowerCase());
+        return `
+          <tr>
+            <td><strong>${escapeHtml(osoba.name)}</strong></td>
+            <td>
+              <select class="crew-role-select" onchange="zmienFunkcjeOsoby(${idx}, this.value)">
+                <option value="Monteur" ${osoba.role === 'Monteur' ? 'selected' : ''}>Monteur</option>
+                <option value="Voorman" ${osoba.role === 'Voorman' ? 'selected' : ''}>Voorman</option>
+              </select>
+            </td>
+            <td style="text-align:center;">
+              ${isPinned
+                ? '<span style="font-size:10px; color:#6c757d;">góra</span>'
+                : `<button type="button" class="btn-remove-person" onclick="usunOsobeZListy(${idx})" title="Usuń z listy">Usuń</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function dodajOsobeDoListy(event) {
@@ -1123,6 +1162,8 @@
 
     function usunOsobeZListy(idx) {
       if (!stanOsobowy[idx]) return;
+      const isPinned = PRIORYTETOWE_NAZWISKA.some(p => p.toLowerCase() === stanOsobowy[idx].name.toLowerCase());
+      if (isPinned) return;
       stanOsobowy.splice(idx, 1);
       zapiszStanOsobowy();
       isFormDirty = true;
@@ -1130,7 +1171,7 @@
 
     function przywrocDomyslnaListeLudzi() {
       if (confirm('Przywrócić domyślną listę pracowników i ich funkcji?')) {
-        stanOsobowy = DOMYSLNI_LUDZIE.map(item => ({ ...item }));
+        stanOsobowy = sortujStanOsobowy(DOMYSLNI_LUDZIE);
         zapiszStanOsobowy();
         isFormDirty = true;
       }
@@ -1147,7 +1188,6 @@
       const sourceContainer = document.getElementById('bon-pracy');
       const clonedContainer = sourceContainer.cloneNode(true);
 
-      // Przepisanie aktualnych wartości wszystkich pól <input> z oryginału do klona
       const sourceInputs = sourceContainer.querySelectorAll('input');
       const clonedInputs = clonedContainer.querySelectorAll('input');
 
