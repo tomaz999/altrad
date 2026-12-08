@@ -91,6 +91,10 @@
       max-width: 800px;
       margin: 20px auto 0 auto;
       text-align: center;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .btn-jpg {
@@ -112,6 +116,38 @@
     .btn-jpg:disabled {
       background-color: #6c757d;
       cursor: not-allowed;
+    }
+
+    .btn-duplicate {
+      background-color: #17a2b8;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-duplicate:hover {
+      background-color: #117a8b;
+    }
+
+    .btn-crew-manage {
+      background-color: #343a40;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-crew-manage:hover {
+      background-color: #1d2124;
     }
 
     .page-container {
@@ -439,6 +475,165 @@
       background-color: #5a6268;
     }
 
+    /* Modal zarządzania listą ludzi */
+    .crew-modal-box {
+      background: white;
+      padding: 20px 22px;
+      border-radius: 6px;
+      max-width: 520px;
+      width: 92%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      text-align: left;
+    }
+
+    .crew-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .crew-modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #003d80;
+    }
+
+    .btn-close-x {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      font-weight: bold;
+      color: #666;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    .btn-close-x:hover {
+      color: #000;
+    }
+
+    .crew-add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .crew-add-form input[type="text"] {
+      flex: 1;
+      min-width: 170px;
+      padding: 7px 9px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .crew-add-form select {
+      padding: 7px 9px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn-add-person {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-add-person:hover {
+      background-color: #218838;
+    }
+
+    .crew-list-container {
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 180px;
+    }
+
+    .crew-list-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .crew-list-table th, .crew-list-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+
+    .crew-list-table th {
+      background: #f0f2f5;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .crew-role-select {
+      padding: 3px 6px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      font-size: 11px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn-remove-person {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-remove-person:hover {
+      background: #bd2130;
+    }
+
+    .crew-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
+      gap: 10px;
+    }
+
+    .btn-reset-crew {
+      background: transparent;
+      color: #6c757d;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-reset-crew:hover {
+      color: #bd2130;
+      border-color: #bd2130;
+    }
+
     /* Klawiatura numeryczna Pop-up */
     .num-pad-overlay {
       display: none;
@@ -653,6 +848,45 @@
 
   <div class="action-bar">
     <button class="btn-jpg" id="btn-submit" onclick="toonBevestigingModal()">JPG downloaden en e-mail verzenden</button>
+    <button type="button" class="btn-duplicate" onclick="duplikujRaportWNowymOknie()">Duplikuj w nowym oknie</button>
+    <button type="button" class="btn-crew-manage" onclick="otworzModalLudzi()">Zarządzaj listą ludzi (Monteur / Voorman)</button>
+  </div>
+
+  <!-- Modal zarządzania listą ludzi i ich funkcjami -->
+  <div class="modal-overlay" id="crew-modal" onclick="zamknijModalLudziPoTle(event)">
+    <div class="crew-modal-box">
+      <div class="crew-modal-header">
+        <h2>Stan osobowy — Monteur / Voorman</h2>
+        <button type="button" class="btn-close-x" onclick="zamknijModalLudzi()" title="Zamknij">✕</button>
+      </div>
+
+      <form class="crew-add-form" onsubmit="dodajOsobeDoListy(event)">
+        <input type="text" id="new-person-name" placeholder="Np. Kowalski J." required>
+        <select id="new-person-role">
+          <option value="Monteur">Monteur</option>
+          <option value="Voorman">Voorman</option>
+        </select>
+        <button type="submit" class="btn-add-person">+ Dodaj</button>
+      </form>
+
+      <div class="crew-list-container">
+        <table class="crew-list-table">
+          <thead>
+            <tr>
+              <th>Osoba</th>
+              <th style="width: 120px;">Funkcja</th>
+              <th style="width: 75px; text-align: center;">Usuń</th>
+            </tr>
+          </thead>
+          <tbody id="crew-modal-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="crew-modal-footer">
+        <button type="button" class="btn-reset-crew" onclick="przywrocDomyslnaListeLudzi()">Przywróć domyślne</button>
+        <button type="button" class="btn-modal-send" onclick="zamknijModalLudzi()">Gotowe</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="confirm-modal">
@@ -686,8 +920,56 @@
 
   <script>
     // =========================================================================
-    // KONFIGURACJA LIST PODPOWIEDZI (łatwa edycja nazwisk i opcji w jednym miejscu)
+    // KONFIGURACJA LIST PODPOWIEDZI I STANU OSOBOWEGO (LOKALNA EDYCJA)
     // =========================================================================
+    const STORAGE_KEY_LUDZIE = 'regiebon_stan_osobowy_v1';
+
+    const DOMYSLNI_LUDZIE = [
+      { name: "Wysokiński P.", role: "Voorman" },
+      { name: "Adamson J.", role: "Voorman" },
+      { name: "Lis S.", role: "Monteur" },
+      { name: "Rusiecki T.", role: "Voorman" },
+      { name: "Abubakirov A.", role: "Monteur" },
+      { name: "Adamczyk Ł.", role: "Monteur" },
+      { name: "Brzeski D.", role: "Monteur" },
+      { name: "Brzeski Ł.", role: "Monteur" },
+      { name: "Brzeski M.", role: "Monteur" },
+      { name: "Gebicz R.", role: "Monteur" },
+      { name: "Ismayilov U.", role: "Monteur" },
+      { name: "Karczewski M.", role: "Monteur" },
+      { name: "Khanmammadov I.", role: "Monteur" },
+      { name: "Kohnert P.", role: "Monteur" },
+      { name: "Kubiak K.", role: "Monteur" },
+      { name: "Kubiak T.", role: "Monteur" },
+      { name: "Kustanov A.", role: "Monteur" },
+      { name: "Nitoiu F.", role: "Monteur" },
+      { name: "Nowak T.", role: "Monteur" },
+      { name: "Obara T.", role: "Monteur" },
+      { name: "Przyborowski S.", role: "Monteur" },
+      { name: "Shabiyen N.", role: "Monteur" },
+      { name: "Sulewski Ł.", role: "Monteur" },
+      { name: "Temirov D.", role: "Monteur" },
+      { name: "Zholymbetov M.", role: "Monteur" }
+    ];
+
+    function wczytajStanOsobowy() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LUDZIE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(item => ({
+              name: String(item.name || '').trim(),
+              role: item.role === 'Voorman' ? 'Voorman' : 'Monteur'
+            })).filter(item => item.name);
+          }
+        }
+      } catch (e) {}
+      return DOMYSLNI_LUDZIE.map(item => ({ ...item }));
+    }
+
+    let stanOsobowy = wczytajStanOsobowy();
+
     const LISTY_PODPOWIEDZI = {
       'baza-opdrachtgever': [
         "Benno Buter", "Bob van Vliet", "Dennis Kruidenberg", "Dion Snoek",
@@ -716,23 +998,411 @@
       'baza-altrad': [
         "Paweł Wysokiński", "Jurjen Adamson", "Tomasz Rusiecki"
       ],
-      'baza-pracownikow': [
-        "Wysokiński P.", "Adamson J.", "Lis S.", "Rusiecki T.",
-        "Abubakirov A.", "Adamczyk Ł.", "Brzeski D.", "Brzeski Ł.",
-        "Brzeski M.", "Gebicz R.", "Ismayilov U.", "Karczewski M.", "Khanmammadov I.",
-        "Kohnert P.", "Kubiak K.", "Kubiak T.", "Kustanov A.",
-        "Nitoiu F.", "Nowak T.", "Obara T.", "Przyborowski S.",
-        "Shabiyen N.", "Sulewski Ł.", "Temirov D.", "Zholymbetov M."
-      ]
+      'baza-pracownikow': []
     };
 
-    // Wypełnianie <datalist> z konfiguracji
-    Object.entries(LISTY_PODPOWIEDZI).forEach(([id, opcje]) => {
-      const datalist = document.getElementById(id);
-      if (datalist) {
-        datalist.innerHTML = opcje.map(opt => `<option value="${opt}">`).join('');
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function odswiezDatalisty() {
+      LISTY_PODPOWIEDZI['baza-pracownikow'] = stanOsobowy.map(p => p.name);
+      Object.entries(LISTY_PODPOWIEDZI).forEach(([id, opcje]) => {
+        const datalist = document.getElementById(id);
+        if (datalist) {
+          datalist.innerHTML = opcje.map(opt => `<option value="${escapeHtml(opt)}">`).join('');
+        }
+      });
+    }
+
+    function zapiszStanOsobowy() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LUDZIE, JSON.stringify(stanOsobowy));
+      } catch (e) {}
+      odswiezDatalisty();
+      renderujListeLudziWModalu();
+    }
+
+    function znajdzFunkcjeOsoby(imieNazwisko) {
+      const clean = String(imieNazwisko || '').trim().toLowerCase();
+      if (!clean) return '';
+      const found = stanOsobowy.find(p => p.name.toLowerCase() === clean);
+      return found ? found.role : '';
+    }
+
+    function zastosujFunkcjeDlaWiersza(naamInput) {
+      const row = naamInput.closest('tr');
+      if (!row) return;
+      const functieInput = row.querySelector('.input-pracownik-functie');
+      if (!functieInput) return;
+
+      const przypisanaFunkcja = znajdzFunkcjeOsoby(naamInput.value);
+      if (przypisanaFunkcja) {
+        functieInput.value = przypisanaFunkcja;
+        functieInput.dataset.autoRole = 'true';
+      } else if (functieInput.dataset.autoRole === 'true') {
+        functieInput.value = '';
+        functieInput.dataset.autoRole = 'false';
       }
-    });
+    }
+
+    function otworzModalLudzi() {
+      renderujListeLudziWModalu();
+      document.getElementById('crew-modal').style.display = 'flex';
+      setTimeout(() => document.getElementById('new-person-name')?.focus(), 50);
+    }
+
+    function zamknijModalLudzi() {
+      document.getElementById('crew-modal').style.display = 'none';
+    }
+
+    function zamknijModalLudziPoTle(event) {
+      if (event.target.id === 'crew-modal') {
+        zamknijModalLudzi();
+      }
+    }
+
+    function renderujListeLudziWModalu() {
+      const modalTbody = document.getElementById('crew-modal-tbody');
+      if (!modalTbody) return;
+
+      if (stanOsobowy.length === 0) {
+        modalTbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#666; padding:14px;">Brak osób na liście. Dodaj kogoś powyżej.</td></tr>';
+        return;
+      }
+
+      modalTbody.innerHTML = stanOsobowy.map((osoba, idx) => `
+        <tr>
+          <td><strong>${escapeHtml(osoba.name)}</strong></td>
+          <td>
+            <select class="crew-role-select" onchange="zmienFunkcjeOsoby(${idx}, this.value)">
+              <option value="Monteur" ${osoba.role === 'Monteur' ? 'selected' : ''}>Monteur</option>
+              <option value="Voorman" ${osoba.role === 'Voorman' ? 'selected' : ''}>Voorman</option>
+            </select>
+          </td>
+          <td style="text-align:center;">
+            <button type="button" class="btn-remove-person" onclick="usunOsobeZListy(${idx})" title="Usuń z listy">Usuń</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function dodajOsobeDoListy(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('new-person-name');
+      const roleSelect = document.getElementById('new-person-role');
+      const name = nameInput.value.trim().replace(/\s+/g, ' ');
+      const role = roleSelect.value === 'Voorman' ? 'Voorman' : 'Monteur';
+
+      if (!name) return;
+
+      const existingIdx = stanOsobowy.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx !== -1) {
+        stanOsobowy[existingIdx].name = name;
+        stanOsobowy[existingIdx].role = role;
+      } else {
+        stanOsobowy.push({ name, role });
+      }
+
+      nameInput.value = '';
+      zapiszStanOsobowy();
+      isFormDirty = true;
+      nameInput.focus();
+    }
+
+    function zmienFunkcjeOsoby(idx, nowaFunkcja) {
+      if (!stanOsobowy[idx]) return;
+      stanOsobowy[idx].role = nowaFunkcja === 'Voorman' ? 'Voorman' : 'Monteur';
+      zapiszStanOsobowy();
+      isFormDirty = true;
+    }
+
+    function usunOsobeZListy(idx) {
+      if (!stanOsobowy[idx]) return;
+      stanOsobowy.splice(idx, 1);
+      zapiszStanOsobowy();
+      isFormDirty = true;
+    }
+
+    function przywrocDomyslnaListeLudzi() {
+      if (confirm('Przywrócić domyślną listę pracowników i ich funkcji?')) {
+        stanOsobowy = DOMYSLNI_LUDZIE.map(item => ({ ...item }));
+        zapiszStanOsobowy();
+        isFormDirty = true;
+      }
+    }
+
+    odswiezDatalisty();
+
+    // =========================================================================
+    // DUPLIKOWANIE WYPEŁNIONEGO RAPORTU W NOWYM OKNIE PRZEGLĄDARKI
+    // =========================================================================
+    function duplikujRaportWNowymOknie() {
+      closeNumPad();
+
+      const sourceContainer = document.getElementById('bon-pracy');
+      const clonedContainer = sourceContainer.cloneNode(true);
+
+      // Przepisanie aktualnych wartości wszystkich pól <input> z oryginału do klona
+      const sourceInputs = sourceContainer.querySelectorAll('input');
+      const clonedInputs = clonedContainer.querySelectorAll('input');
+
+      sourceInputs.forEach((srcEl, idx) => {
+        const dstEl = clonedInputs[idx];
+        if (!dstEl) return;
+
+        if (srcEl.type === 'radio' || srcEl.type === 'checkbox') {
+          dstEl.checked = srcEl.checked;
+          if (srcEl.checked) {
+            dstEl.setAttribute('checked', 'checked');
+          } else {
+            dstEl.removeAttribute('checked');
+          }
+        } else {
+          dstEl.value = srcEl.value;
+          dstEl.setAttribute('value', srcEl.value);
+        }
+      });
+
+      const currentTitle = document.title || 'Regiebon - ALTRAD Services Benelux';
+      const newWin = window.open('', '_blank', 'width=880,height=960,scrollbars=yes,resizable=yes');
+
+      if (!newWin) {
+        alert('Przeglądarka zablokowała otwarcie nowego okna. Zezwól na wyskakujące okienka (pop-ups) dla tej strony.');
+        return;
+      }
+
+      const clonedBodyHtml = `
+        <div class="page-container" id="bon-pracy">
+          ${clonedContainer.innerHTML}
+        </div>
+      `;
+
+      const stylesHtml = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+        .map(el => el.outerHTML)
+        .join('\n');
+
+      const serializedCrew = JSON.stringify(stanOsobowy);
+      const serializedLists = JSON.stringify(LISTY_PODPOWIEDZI);
+
+      const childScript = `
+        <script>
+          window.__DUPLICATED_CREW__ = ${serializedCrew};
+          window.__DUPLICATED_LISTS__ = ${serializedLists};
+
+          (function initDuplicatedReport() {
+            const crewList = Array.isArray(window.__DUPLICATED_CREW__) ? window.__DUPLICATED_CREW__ : [];
+            const listsObj = window.__DUPLICATED_LISTS__ || {};
+            listsObj['baza-pracownikow'] = crewList.map(p => p.name);
+
+            Object.entries(listsObj).forEach(([id, opcje]) => {
+              const dl = document.getElementById(id);
+              if (dl && Array.isArray(opcje)) {
+                dl.innerHTML = opcje.map(opt => '<option value="' + String(opt).replace(/"/g, '&quot;') + '">').join('');
+              }
+            });
+
+            function findRole(name) {
+              const clean = String(name || '').trim().toLowerCase();
+              if (!clean) return '';
+              const match = crewList.find(p => p.name.toLowerCase() === clean);
+              return match ? match.role : '';
+            }
+
+            document.querySelectorAll('#tabela-pracownikow tr').forEach(row => {
+              const naamInput = row.querySelector('.input-pracownik-naam');
+              const functieInput = row.querySelector('.input-pracownik-functie');
+              if (naamInput && functieInput) {
+                const syncRole = () => {
+                  const r = findRole(naamInput.value);
+                  if (r) {
+                    functieInput.value = r;
+                    functieInput.dataset.autoRole = 'true';
+                  } else if (functieInput.dataset.autoRole === 'true') {
+                    functieInput.value = '';
+                    functieInput.dataset.autoRole = 'false';
+                  }
+                };
+                naamInput.addEventListener('input', syncRole);
+                naamInput.addEventListener('change', syncRole);
+                naamInput.addEventListener('blur', syncRole);
+                functieInput.addEventListener('input', () => { functieInput.dataset.autoRole = 'false'; });
+              }
+            });
+
+            window.clearRow = function(button) {
+              const row = button.closest('tr');
+              if (!row) return;
+              row.querySelectorAll('input[type="text"]').forEach(input => {
+                input.value = '';
+                delete input.dataset.autoRole;
+              });
+              const cb = row.querySelector('input[type="checkbox"]');
+              if (cb) cb.checked = false;
+            };
+
+            const steigInput = document.getElementById('input-steigernummer');
+            const baseTitle = document.title;
+            function updateTitle() {
+              const v = steigInput ? steigInput.value.trim() : '';
+              document.title = v ? v + ' - Regiebon' : baseTitle;
+            }
+            if (steigInput) {
+              updateTitle();
+              steigInput.addEventListener('input', updateTitle);
+            }
+
+            if (typeof flatpickr === 'function') {
+              const altradVal = document.getElementById('datum-input-altrad')?.value || 'today';
+              const clientVal = document.getElementById('datum-input-opdrachtgever')?.value || '';
+              flatpickr('#datum-input-altrad', { dateFormat: 'd/m/Y', defaultDate: altradVal, disableMobile: 'true' });
+              flatpickr('#datum-input-opdrachtgever', { dateFormat: 'd/m/Y', defaultDate: clientVal || null, disableMobile: 'true' });
+            }
+
+            let activeNumInput = null;
+            window.showNumPad = function(inputEl, event) {
+              activeNumInput = inputEl;
+              const numpad = document.getElementById('numpad');
+              const rect = inputEl.getBoundingClientRect();
+              numpad.style.top = (rect.bottom + window.scrollY + 5) + 'px';
+              numpad.style.left = (rect.left + window.scrollX - 40) + 'px';
+              numpad.style.display = 'block';
+              event.stopPropagation();
+            };
+
+            window.addValue = function(val) {
+              if (!activeNumInput) return;
+              if (val === '.5') {
+                if (!activeNumInput.value.includes('.')) {
+                  activeNumInput.value = (activeNumInput.value || '0') + '.5';
+                }
+              } else {
+                activeNumInput.value = (activeNumInput.value === '0') ? val : activeNumInput.value + val;
+              }
+            };
+
+            window.clearValue = function() {
+              if (activeNumInput) activeNumInput.value = '';
+            };
+
+            window.closeNumPad = function() {
+              const numpad = document.getElementById('numpad');
+              if (numpad) numpad.style.display = 'none';
+              activeNumInput = null;
+            };
+
+            document.addEventListener('click', function(e) {
+              const numpad = document.getElementById('numpad');
+              if (numpad && numpad.style.display === 'block' && !numpad.contains(e.target) && !e.target.classList.contains('num-input')) {
+                window.closeNumPad();
+              }
+            });
+
+            window.toonBevestigingModal = function() {
+              document.getElementById('confirm-modal').style.display = 'flex';
+            };
+            window.sluitModal = function() {
+              document.getElementById('confirm-modal').style.display = 'none';
+            };
+            window.bevestigEnVerzend = function() {
+              window.sluitModal();
+              window.generujJPGiWyslij();
+            };
+
+            window.generujJPGiWyslij = function() {
+              window.closeNumPad();
+              const btn = document.getElementById('btn-submit');
+              btn.innerText = 'Genereren en verzenden...';
+              btn.disabled = true;
+
+              const element = document.getElementById('bon-pracy');
+              const steigernummerVal = document.getElementById('input-steigernummer')?.value.trim();
+              const werkTypeSelected = document.querySelector('input[name="werk_type"]:checked')?.value || '';
+
+              let nazwaBazowa = 'Regiebon_Altrad';
+              if (steigernummerVal && werkTypeSelected) nazwaBazowa = steigernummerVal + '_' + werkTypeSelected;
+              else if (steigernummerVal) nazwaBazowa = steigernummerVal;
+              else if (werkTypeSelected) nazwaBazowa = 'Regiebon_' + werkTypeSelected;
+
+              const nazwaPliku = nazwaBazowa.replace(/[/\\?%*:|"<>]/g, '-') + '.jpg';
+              element.classList.add('export-mode');
+
+              html2canvas(element, { scale: 2, backgroundColor: '#ffffff' })
+                .then(canvas => {
+                  element.classList.remove('export-mode');
+                  const imageBase64Full = canvas.toDataURL('image/jpeg', 0.85);
+                  const link = document.createElement('a');
+                  link.download = nazwaPliku;
+                  link.href = imageBase64Full;
+                  link.click();
+
+                  const templateParams = {
+                    content_jpg: imageBase64Full.split(',')[1],
+                    file_name: nazwaPliku,
+                    opdrachtgever: document.getElementById('input-opdrachtgever')?.value || '-',
+                    steigernummer: steigernummerVal || '-'
+                  };
+
+                  emailjs.send('altrad', 'template_fk8w0nf', templateParams)
+                    .then(() => {
+                      alert('Het JPG-bestand (' + nazwaPliku + ') is gedownload en succesvol verzonden via e-mail!');
+                      btn.innerText = 'JPG downloaden en e-mail verzenden';
+                      btn.disabled = false;
+                    })
+                    .catch(error => {
+                      alert('Bestand gedownload, maar er is een fout opgetreden bij EmailJS: ' + JSON.stringify(error));
+                      btn.innerText = 'JPG downloaden en e-mail verzenden';
+                      btn.disabled = false;
+                    });
+                })
+                .catch(error => {
+                  element.classList.remove('export-mode');
+                  alert('Er is een fout opgetreden bij het genereren van het JPG-bestand: ' + error);
+                  btn.innerText = 'JPG downloaden en e-mail verzenden';
+                  btn.disabled = false;
+                });
+            };
+          })();
+        <\/script>
+      `;
+
+      const numpadAndModalHtml = `
+        <div class="action-bar">
+          <button class="btn-jpg" id="btn-submit" onclick="toonBevestigingModal()">JPG downloaden en e-mail verzenden</button>
+        </div>
+        ${document.getElementById('confirm-modal').outerHTML}
+        ${document.getElementById('numpad').outerHTML}
+      `;
+
+      newWin.document.open();
+      newWin.document.write(`<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(currentTitle)}</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"><\/script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"><\/script>
+  <script type="text/javascript">
+    (function(){ emailjs.init("cUVNja73rJnKEQB6A"); })();
+  <\/script>
+  ${stylesHtml}
+  <style>#import-panel { display: none !important; }</style>
+</head>
+<body>
+  ${clonedBodyHtml}
+  ${numpadAndModalHtml}
+  ${childScript}
+</body>
+</html>`);
+      newWin.document.close();
+      newWin.focus();
+    }
 
     // =========================================================================
     // STAN FORMULARZA I OSTRZEŻENIE PRZED ZAMKNIĘCIEM
@@ -762,13 +1432,6 @@
 
     // =========================================================================
     // WYPEŁNIANIE BONU Z WKLEJONEGO TEKSTU (CTRL+A / CTRL+C)
-    // Mapowanie:
-    //   Steigerbonnummer       -> input-steigernummer
-    //   Bestelnummer (numer)   -> input-opdrachtnummer (puste pole, gdy brak numeru)
-    //   Naam                   -> input-opdrachtgever
-    //   Installatie            -> input-locatie
-    //   Aanvulling locatie:    -> input-omschrijving
-    //   Rayon                  -> radio aangevraagd_optie (Ho6 / Ho7 / KMG / WR)
     // =========================================================================
     function ustawStatusImportu(htmlMsg, typ = '') {
       const el = document.getElementById('import-status');
@@ -879,7 +1542,6 @@
       const wypelnione = [];
       const brakujace = [];
 
-      // Bestelnummer: kopiuj tylko numer, a jeśli go nie ma — zostaw puste pole
       const opdrachtnummerEl = document.getElementById('input-opdrachtnummer');
       if (opdrachtnummerEl) {
         opdrachtnummerEl.value = dane.bestelnummer || '';
@@ -889,7 +1551,6 @@
         }
       }
 
-      // Rayon: zaznacz odpowiedni przycisk radio Ho6 / Ho7 / KMG / WR
       if (dane.rayon) {
         const radioEl = document.querySelector(`input[name="aangevraagd_optie"][value="${dane.rayon}"]`);
         if (radioEl) {
@@ -936,7 +1597,7 @@
     }
 
     // =========================================================================
-    // TABELA PRACOWNIKÓW
+    // TABELA PRACOWNIKÓW + AUTOMATYCZNA FUNKCJA
     // =========================================================================
     const tbody = document.getElementById('tabela-pracownikow');
     for (let i = 1; i <= 12; i++) {
@@ -951,11 +1612,25 @@
         <td class="center"><input type="checkbox" title="Wprowadzono do systemu"></td>
       `;
       tbody.appendChild(tr);
+
+      const naamInput = tr.querySelector('.input-pracownik-naam');
+      const functieInput = tr.querySelector('.input-pracownik-functie');
+
+      naamInput.addEventListener('input', () => zastosujFunkcjeDlaWiersza(naamInput));
+      naamInput.addEventListener('change', () => zastosujFunkcjeDlaWiersza(naamInput));
+      naamInput.addEventListener('blur', () => zastosujFunkcjeDlaWiersza(naamInput));
+
+      functieInput.addEventListener('input', () => {
+        functieInput.dataset.autoRole = 'false';
+      });
     }
 
     function clearRow(button) {
       const row = button.closest('tr');
-      row.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+      row.querySelectorAll('input[type="text"]').forEach(input => {
+        input.value = '';
+        delete input.dataset.autoRole;
+      });
       const checkbox = row.querySelector('input[type="checkbox"]');
       if (checkbox) checkbox.checked = false;
       isFormDirty = true;
