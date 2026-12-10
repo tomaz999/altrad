@@ -1525,19 +1525,22 @@
           const matchSame = line.match(sameLineRegex);
           if (matchSame && matchSame[1]) {
             const candidate = oczyscWartoscPola(matchSame[1]);
-            if (candidate && !normalizedStops.includes(candidate.toLowerCase())) {
+            if (candidate && candidate !== '—' && candidate !== '-' && !normalizedStops.includes(candidate.toLowerCase())) {
               return candidate;
             }
+            return '';
           }
 
           const exactLabelRegex = new RegExp(`^${escaped}\\s*:?$`, 'i');
           if (exactLabelRegex.test(line)) {
-            for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
-              const nextLine = oczyscWartoscPola(lines[j]);
-              if (!nextLine) continue;
-              if (normalizedStops.includes(nextLine.toLowerCase())) break;
-              return nextLine;
+            const nextRaw = lines[i + 1] ? oczyscWartoscPola(lines[i + 1]) : '';
+            if (!nextRaw || nextRaw === '—' || nextRaw === '-') {
+              return '';
             }
+            if (normalizedStops.includes(nextRaw.toLowerCase())) {
+              return '';
+            }
+            return nextRaw;
           }
         }
       }
@@ -1546,9 +1549,12 @@
 
     function sparsujZwyklyTekst(rawText) {
       const stopWords = [
-        'Steigerbonnummer', 'Bestelnummer', 'Naam', 'Installatie',
-        'Aanvulling locatie', 'Aanvulling locatie:', 'Rayon',
-        'Locatie', 'Opdrachtgever', 'Status', 'Datum'
+        'Steigerbonnummer', 'Bestelnummer', 'Ordernummer', 'Status',
+        'Periode van', 'Periode tot', 'Naam', 'Afdeling', 'Afdelingscode',
+        'Email', 'Telefoon', 'Telefoon na dagdienst', 'Firma', 'Uitvoerder',
+        'Werkeenheid', 'Rayon', 'Installatie', 'Sub-Installatie',
+        'Locatie toevoeging', 'Aanvulling locatie', 'Draagvermogen',
+        'Toelichting', 'Locatie', 'Opdrachtgever', 'Datum'
       ];
 
       const lines = rawText
@@ -1566,7 +1572,11 @@
         bestelnummer: wyciagnijNumerBestelnummer(rawBestelnummer),
         naam: wyciagnijWartoscPoEtykiecie(lines, ['Naam'], stopWords),
         installatie: wyciagnijWartoscPoEtykiecie(lines, ['Installatie'], stopWords),
-        aanvullingLocatie: wyciagnijWartoscPoEtykiecie(lines, ['Aanvulling locatie:', 'Aanvulling locatie'], stopWords),
+        aanvullingLocatie: wyciagnijWartoscPoEtykiecie(
+          lines,
+          ['Locatie toevoeging:', 'Locatie toevoeging', 'Aanvulling locatie:', 'Aanvulling locatie'],
+          stopWords
+        ),
         rayon: dopasujRayon(rawRayon)
       };
     }
@@ -1606,7 +1616,7 @@
         { klucz: 'steigerbonnummer', etykieta: 'Steigerbonnummer', inputId: 'input-steigernummer' },
         { klucz: 'naam', etykieta: 'Naam', inputId: 'input-opdrachtgever' },
         { klucz: 'installatie', etykieta: 'Installatie', inputId: 'input-locatie' },
-        { klucz: 'aanvullingLocatie', etykieta: 'Aanvulling locatie:', inputId: 'input-omschrijving' }
+        { klucz: 'aanvullingLocatie', etykieta: 'Locatie toevoeging', inputId: 'input-omschrijving' }
       ];
 
       mapowanie.forEach(item => {
