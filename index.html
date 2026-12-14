@@ -329,7 +329,7 @@
     .hours-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 15px;
+      margin-bottom: 6px;
     }
 
     .hours-table th, .hours-table td {
@@ -387,6 +387,28 @@
 
     .btn-clear-row:hover {
       background: #bd2130;
+    }
+
+    .table-row-controls {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .btn-add-row {
+      background-color: #e9ecef;
+      color: #212529;
+      border: 1px solid #adb5bd;
+      border-radius: 3px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-add-row:hover {
+      background-color: #dee2e6;
     }
 
     .signatures-grid {
@@ -681,12 +703,13 @@
     }
 
     /* Ukrywanie elementów pomocniczych podczas eksportu JPG */
-    .export-mode .btn-clear-row {
-      visibility: hidden;
+    .export-mode .btn-clear-row,
+    .export-mode .table-row-controls {
+      display: none !important;
     }
 
     @media print {
-      .import-panel, .action-bar, .modal-overlay, .num-pad-overlay, .btn-clear-row { display: none !important; }
+      .import-panel, .action-bar, .modal-overlay, .num-pad-overlay, .btn-clear-row, .table-row-controls { display: none !important; }
       body { padding: 0; background: white; }
       .page-container { border: none; box-shadow: none; width: 100%; }
     }
@@ -794,6 +817,10 @@
       </thead>
       <tbody id="tabela-pracownikow"></tbody>
     </table>
+
+    <div class="table-row-controls" id="table-row-controls">
+      <button type="button" class="btn-add-row" onclick="dodajWierszPracownika()">+ Dodaj osobę</button>
+    </div>
 
     <!-- Listy podpowiedzi (wypełniane automatycznie z konfiguracji w JS) -->
     <datalist id="baza-opdrachtgever"></datalist>
@@ -1253,7 +1280,7 @@
               return match ? match.role : '';
             }
 
-            document.querySelectorAll('#tabela-pracownikow tr').forEach(row => {
+            function bindRow(row) {
               const naamInput = row.querySelector('.input-pracownik-naam');
               const functieInput = row.querySelector('.input-pracownik-functie');
               if (naamInput && functieInput) {
@@ -1272,7 +1299,27 @@
                 naamInput.addEventListener('blur', syncRole);
                 functieInput.addEventListener('input', () => { functieInput.dataset.autoRole = 'false'; });
               }
-            });
+            }
+
+            document.querySelectorAll('#tabela-pracownikow tr').forEach(bindRow);
+
+            window.dodajWierszPracownika = function() {
+              const tbodyEl = document.getElementById('tabela-pracownikow');
+              if (!tbodyEl) return;
+              const nr = tbodyEl.querySelectorAll('tr').length + 1;
+              const tr = document.createElement('tr');
+              tr.innerHTML = \`
+                <td class="center"><button type="button" class="btn-clear-row" onclick="clearRow(this)" title="Wyczyść wiersz">✕</button></td>
+                <td class="center">\${nr}</td>
+                <td><input type="text" class="input-pracownik-naam" list="baza-pracownikow" placeholder="Naam..."></td>
+                <td><input type="text" class="input-pracownik-functie" list="baza-functie" placeholder="Functie..."></td>
+                <td><input type="text" readonly class="num-input input-pracownik-uren" placeholder="0" onclick="showNumPad(this, event)"></td>
+                <td><input type="text" readonly class="num-input input-pracownik-ov-uren" placeholder="0" onclick="showNumPad(this, event)"></td>
+                <td class="center"><input type="checkbox" title="Wprowadzono do systemu"></td>
+              \`;
+              tbodyEl.appendChild(tr);
+              bindRow(tr);
+            };
 
             window.clearRow = function(button) {
               const row = button.closest('tr');
@@ -1647,21 +1694,21 @@
     }
 
     // =========================================================================
-    // TABELA PRACOWNIKÓW + AUTOMATYCZNA FUNKCJA
+    // TABELA PRACOWNIKÓW + AUTOMATYCZNA FUNKCJA + DODAWANIE WIERSZA
     // =========================================================================
     const tbody = document.getElementById('tabela-pracownikow');
-    for (let i = 1; i <= 8; i++) {
+
+    function utworzWierszPracownika(numer) {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="center"><button type="button" class="btn-clear-row" onclick="clearRow(this)" title="Wyczyść wiersz">✕</button></td>
-        <td class="center">${i}</td>
+        <td class="center">${numer}</td>
         <td><input type="text" class="input-pracownik-naam" list="baza-pracownikow" placeholder="Naam..."></td>
         <td><input type="text" class="input-pracownik-functie" list="baza-functie" placeholder="Functie..."></td>
         <td><input type="text" readonly class="num-input input-pracownik-uren" placeholder="0" onclick="showNumPad(this, event)"></td>
         <td><input type="text" readonly class="num-input input-pracownik-ov-uren" placeholder="0" onclick="showNumPad(this, event)"></td>
         <td class="center"><input type="checkbox" title="Wprowadzono do systemu"></td>
       `;
-      tbody.appendChild(tr);
 
       const naamInput = tr.querySelector('.input-pracownik-naam');
       const functieInput = tr.querySelector('.input-pracownik-functie');
@@ -1673,7 +1720,21 @@
       functieInput.addEventListener('input', () => {
         functieInput.dataset.autoRole = 'false';
       });
+
+      return tr;
     }
+
+    function dodajWierszPracownika() {
+      const kolejnyNumer = tbody.querySelectorAll('tr').length + 1;
+      tbody.appendChild(utworzWierszPracownika(kolejnyNumer));
+      isFormDirty = true;
+    }
+
+    // Startowo 8 wierszy
+    for (let i = 0; i < 8; i++) {
+      dodajWierszPracownika();
+    }
+    isFormDirty = false;
 
     function clearRow(button) {
       const row = button.closest('tr');
@@ -1776,7 +1837,7 @@
 
       const nazwaPliku = nazwaBazowa.replace(/[/\?%*:|"<>]/g, '-') + '.jpg';
 
-      // Ukrycie przycisków usuwania wierszy (✕) na czas robienia zrzutu ekranu
+      // Ukrycie przycisków usuwania wierszy (✕) oraz przycisku dodawania na czas robienia zrzutu ekranu
       element.classList.add('export-mode');
 
       html2canvas(element, { scale: 2, backgroundColor: "#ffffff" })
