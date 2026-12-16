@@ -855,18 +855,18 @@
         <div class="signature-title">Opdrachtgever</div>
         <div class="field-group">
           <label>Naam:</label>
-          <input type="text" id="input-opdrachtgever-naam" placeholder="Naam opdrachtgever...">
+          <input type="text" id="input-opdrachtgever-naam">
         </div>
         <div class="field-group">
           <label>Datum:</label>
           <div class="date-wrapper">
-            <input type="text" id="datum-input-opdrachtgever" placeholder="DD/MM/YYYY">
+            <input type="text" id="datum-input-opdrachtgever">
             <span class="date-icon">📅</span>
           </div>
         </div>
         <div class="field-group">
           <label>Handtekening:</label>
-          <input type="text" id="input-handtekening-opdrachtgever" placeholder="Handtekening">
+          <input type="text" id="input-handtekening-opdrachtgever">
         </div>
       </div>
     </div>
@@ -875,7 +875,7 @@
 
   <div class="action-bar">
     <button class="btn-jpg" id="btn-submit" onclick="toonBevestigingModal()">JPG downloaden en e-mail verzenden</button>
-    <button type="button" class="btn-duplicate" onclick="duplikujRaportWNowymOknie()">Duplikuj w nowym oknie</button>
+    <button type="button" class="btn-duplicate" onclick="duplikujRaportWNowymOknie()">Duplikuj w nowej karcie</button>
     <button type="button" class="btn-crew-manage" onclick="otworzModalLudzi()">Zarządzaj listą ludzi (Monteur / Voorman)</button>
   </div>
 
@@ -1207,7 +1207,7 @@
     odswiezDatalisty();
 
     // =========================================================================
-    // DUPLIKOWANIE WYPEŁNIONEGO RAPORTU W NOWYM OKNIE PRZEGLĄDARKI
+    // DUPLIKOWANIE WYPEŁNIONEGO RAPORTU W NOWEJ KARCIE PRZEGLĄDARKI
     // =========================================================================
     function duplikujRaportWNowymOknie() {
       closeNumPad();
@@ -1236,10 +1236,10 @@
       });
 
       const currentTitle = document.title || 'Regiebon - ALTRAD Services Benelux';
-      const newWin = window.open('', '_blank', 'width=880,height=960,scrollbars=yes,resizable=yes');
+      const newWin = window.open('', '_blank');
 
       if (!newWin) {
-        alert('Przeglądarka zablokowała otwarcie nowego okna. Zezwól na wyskakujące okienka (pop-ups) dla tej strony.');
+        alert('Przeglądarka zablokowała otwarcie nowej karty. Zezwól na wyskakujące okienka / nowe karty dla tej strony.');
         return;
       }
 
