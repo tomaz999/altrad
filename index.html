@@ -6,6 +6,9 @@
   
   <!-- Biblioteka html2canvas -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Biblioteka jsPDF (otwarty PDF do podpisów cyfrowych) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   
   <!-- Biblioteka Flatpickr -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -113,9 +116,26 @@
       background-color: #003d80;
     }
 
-    .btn-jpg:disabled {
+    .btn-jpg:disabled,
+    .btn-pdf:disabled {
       background-color: #6c757d;
       cursor: not-allowed;
+    }
+
+    .btn-pdf {
+      background-color: #d9534f;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-pdf:hover {
+      background-color: #b52b27;
     }
 
     .btn-duplicate {
@@ -702,7 +722,7 @@
       grid-column: span 2;
     }
 
-    /* Ukrywanie elementów pomocniczych podczas eksportu JPG */
+    /* Ukrywanie elementów pomocniczych podczas eksportu JPG / PDF */
     .export-mode .btn-clear-row,
     .export-mode .table-row-controls {
       display: none !important;
@@ -875,6 +895,7 @@
 
   <div class="action-bar">
     <button class="btn-jpg" id="btn-submit" onclick="toonBevestigingModal()">JPG downloaden en e-mail verzenden</button>
+    <button type="button" class="btn-pdf" id="btn-pdf" onclick="eksportujOtwartyPDF()">Eksportuj otwarty PDF</button>
     <button type="button" class="btn-duplicate" onclick="duplikujRaportWNowymOknie()">Duplikuj w nowej karcie</button>
     <button type="button" class="btn-crew-manage" onclick="otworzModalLudzi()">Zarządzaj listą ludzi (Monteur / Voorman)</button>
   </div>
@@ -1207,6 +1228,89 @@
     odswiezDatalisty();
 
     // =========================================================================
+    // EKSPORT DO OTWARTEGO PDF (BEZ SZYFROWANIA I BLOKAD - DO PODPISU CYFROWEGO)
+    // =========================================================================
+    function pobierzNazweBazowaPliku() {
+      const steigernummerVal = document.getElementById('input-steigernummer')?.value.trim();
+      const werkTypeSelected = document.querySelector('input[name="werk_type"]:checked')?.value || '';
+
+      let nazwaBazowa = 'Regiebon_Altrad';
+      if (steigernummerVal && werkTypeSelected) nazwaBazowa = `${steigernummerVal}_${werkTypeSelected}`;
+      else if (steigernummerVal) nazwaBazowa = steigernummerVal;
+      else if (werkTypeSelected) nazwaBazowa = `Regiebon_${werkTypeSelected}`;
+
+      return nazwaBazowa.replace(/[/\\?%*:|"<>]/g, '-');
+    }
+
+    function eksportujOtwartyPDF() {
+      closeNumPad();
+      const btnPdf = document.getElementById('btn-pdf');
+      if (btnPdf) {
+        btnPdf.innerText = 'Generowanie PDF...';
+        btnPdf.disabled = true;
+      }
+
+      const element = document.getElementById('bon-pracy');
+      const nazwaPliku = pobierzNazweBazowaPliku() + '.pdf';
+
+      element.classList.add('export-mode');
+
+      html2canvas(element, { scale: 2, backgroundColor: '#ffffff' })
+        .then(canvas => {
+          element.classList.remove('export-mode');
+
+          const { jsPDF } = window.jspdf;
+          // Standardowy, otwarty dokument A4 bez żadnych restrykcji szyfrowania/uprawnień
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+            compress: true
+          });
+
+          pdf.setProperties({
+            title: nazwaPliku.replace(/\.pdf$/i, ''),
+            subject: 'Regiebon - Dagrapport Regiewerkzaamheden',
+            creator: 'ALTRAD Services Benelux'
+          });
+
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const margin = 10;
+          const usableWidth = pageWidth - margin * 2;
+          const usableHeight = pageHeight - margin * 2;
+
+          let imgWidth = usableWidth;
+          let imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+          if (imgHeight > usableHeight) {
+            const ratio = usableHeight / imgHeight;
+            imgHeight = usableHeight;
+            imgWidth = imgWidth * ratio;
+          }
+
+          const offsetX = (pageWidth - imgWidth) / 2;
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+          pdf.addImage(imgData, 'JPEG', offsetX, margin, imgWidth, imgHeight);
+          pdf.save(nazwaPliku);
+
+          if (btnPdf) {
+            btnPdf.innerText = 'Eksportuj otwarty PDF';
+            btnPdf.disabled = false;
+          }
+        })
+        .catch(error => {
+          element.classList.remove('export-mode');
+          alert('Wystąpił błąd podczas generowania pliku PDF: ' + error);
+          if (btnPdf) {
+            btnPdf.innerText = 'Eksportuj otwarty PDF';
+            btnPdf.disabled = false;
+          }
+        });
+    }
+
+    // =========================================================================
     // DUPLIKOWANIE WYPEŁNIONEGO RAPORTU W NOWEJ KARCIE PRZEGLĄDARKI
     // =========================================================================
     function duplikujRaportWNowymOknie() {
@@ -1389,6 +1493,81 @@
               }
             });
 
+            window.pobierzNazweBazowaPliku = function() {
+              const steigernummerVal = document.getElementById('input-steigernummer')?.value.trim();
+              const werkTypeSelected = document.querySelector('input[name="werk_type"]:checked')?.value || '';
+              let nazwaBazowa = 'Regiebon_Altrad';
+              if (steigernummerVal && werkTypeSelected) nazwaBazowa = steigernummerVal + '_' + werkTypeSelected;
+              else if (steigernummerVal) nazwaBazowa = steigernummerVal;
+              else if (werkTypeSelected) nazwaBazowa = 'Regiebon_' + werkTypeSelected;
+              return nazwaBazowa.replace(/[/\\\\?%*:|"<>]/g, '-');
+            };
+
+            window.eksportujOtwartyPDF = function() {
+              window.closeNumPad();
+              const btnPdf = document.getElementById('btn-pdf');
+              if (btnPdf) {
+                btnPdf.innerText = 'Generowanie PDF...';
+                btnPdf.disabled = true;
+              }
+
+              const element = document.getElementById('bon-pracy');
+              const nazwaPliku = window.pobierzNazweBazowaPliku() + '.pdf';
+              element.classList.add('export-mode');
+
+              html2canvas(element, { scale: 2, backgroundColor: '#ffffff' })
+                .then(canvas => {
+                  element.classList.remove('export-mode');
+                  const { jsPDF } = window.jspdf;
+                  const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                  });
+
+                  pdf.setProperties({
+                    title: nazwaPliku.replace(/\\.pdf$/i, ''),
+                    subject: 'Regiebon - Dagrapport Regiewerkzaamheden',
+                    creator: 'ALTRAD Services Benelux'
+                  });
+
+                  const pageWidth = pdf.internal.pageSize.getWidth();
+                  const pageHeight = pdf.internal.pageSize.getHeight();
+                  const margin = 10;
+                  const usableWidth = pageWidth - margin * 2;
+                  const usableHeight = pageHeight - margin * 2;
+
+                  let imgWidth = usableWidth;
+                  let imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                  if (imgHeight > usableHeight) {
+                    const ratio = usableHeight / imgHeight;
+                    imgHeight = usableHeight;
+                    imgWidth = imgWidth * ratio;
+                  }
+
+                  const offsetX = (pageWidth - imgWidth) / 2;
+                  const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+                  pdf.addImage(imgData, 'JPEG', offsetX, margin, imgWidth, imgHeight);
+                  pdf.save(nazwaPliku);
+
+                  if (btnPdf) {
+                    btnPdf.innerText = 'Eksportuj otwarty PDF';
+                    btnPdf.disabled = false;
+                  }
+                })
+                .catch(error => {
+                  element.classList.remove('export-mode');
+                  alert('Wystąpił błąd podczas generowania pliku PDF: ' + error);
+                  if (btnPdf) {
+                    btnPdf.innerText = 'Eksportuj otwarty PDF';
+                    btnPdf.disabled = false;
+                  }
+                });
+            };
+
             window.toonBevestigingModal = function() {
               document.getElementById('confirm-modal').style.display = 'flex';
             };
@@ -1408,14 +1587,7 @@
 
               const element = document.getElementById('bon-pracy');
               const steigernummerVal = document.getElementById('input-steigernummer')?.value.trim();
-              const werkTypeSelected = document.querySelector('input[name="werk_type"]:checked')?.value || '';
-
-              let nazwaBazowa = 'Regiebon_Altrad';
-              if (steigernummerVal && werkTypeSelected) nazwaBazowa = steigernummerVal + '_' + werkTypeSelected;
-              else if (steigernummerVal) nazwaBazowa = steigernummerVal;
-              else if (werkTypeSelected) nazwaBazowa = 'Regiebon_' + werkTypeSelected;
-
-              const nazwaPliku = nazwaBazowa.replace(/[/\\?%*:|"<>]/g, '-') + '.jpg';
+              const nazwaPliku = window.pobierzNazweBazowaPliku() + '.jpg';
               element.classList.add('export-mode');
 
               html2canvas(element, { scale: 2, backgroundColor: '#ffffff' })
@@ -1460,6 +1632,7 @@
       const numpadAndModalHtml = `
         <div class="action-bar">
           <button class="btn-jpg" id="btn-submit" onclick="toonBevestigingModal()">JPG downloaden en e-mail verzenden</button>
+          <button type="button" class="btn-pdf" id="btn-pdf" onclick="eksportujOtwartyPDF()">Eksportuj otwarty PDF</button>
         </div>
         ${document.getElementById('confirm-modal').outerHTML}
         ${document.getElementById('numpad').outerHTML}
@@ -1472,6 +1645,7 @@
   <meta charset="UTF-8">
   <title>${escapeHtml(currentTitle)}</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"><\/script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"><\/script>
@@ -1828,14 +2002,7 @@
 
       const element = document.getElementById('bon-pracy');
       const steigernummerVal = document.getElementById('input-steigernummer')?.value.trim();
-      const werkTypeSelected = document.querySelector('input[name="werk_type"]:checked')?.value || '';
-
-      let nazwaBazowa = 'Regiebon_Altrad';
-      if (steigernummerVal && werkTypeSelected) nazwaBazowa = `${steigernummerVal}_${werkTypeSelected}`;
-      else if (steigernummerVal) nazwaBazowa = steigernummerVal;
-      else if (werkTypeSelected) nazwaBazowa = `Regiebon_${werkTypeSelected}`;
-
-      const nazwaPliku = nazwaBazowa.replace(/[/\?%*:|"<>]/g, '-') + '.jpg';
+      const nazwaPliku = pobierzNazweBazowaPliku() + '.jpg';
 
       // Ukrycie przycisków usuwania wierszy (✕) oraz przycisku dodawania na czas robienia zrzutu ekranu
       element.classList.add('export-mode');
